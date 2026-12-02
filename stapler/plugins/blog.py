@@ -19,12 +19,11 @@ TAG_PATTERN = re.compile(r"<[^>]+>")
 
 def process_blog(config, template_env, md_processor, data, build_dir, is_dev=False):
     blog_dir = cfg.get_blog_dir(config)
-    if not os.path.exists(blog_dir):
-        return []
+    entries = sorted(os.listdir(blog_dir)) if os.path.isdir(blog_dir) else []
 
     posts = []
     slugs = set()
-    for entry in sorted(os.listdir(blog_dir)):
+    for entry in entries:
         source = _find_post_source(blog_dir, entry)
         if not source:
             continue

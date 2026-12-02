@@ -120,12 +120,12 @@ authors_template = "blog_authors.html" # Template for the list of all authors (s
 
 #### Authors
 
-Posts refer to authors by key. Every author listed here gets a page; all fields are available in templates.
+Posts refer to authors by key. Every author listed here gets a page; all fields are available in templates, except that `url` is always the URL path of their page.
 
 ```toml
 [authors.jane]
 name = "Jane"
-url = "https://jane.example"
+website = "https://jane.example"
 bio = "Writes things."
 ```
 
