@@ -118,5 +118,60 @@ def get_blog_index_template(config):
     return config.get("features", {}).get("blog", {}).get("index_template", "blog_index.html")
 
 
+def _blog_config(config):
+    return config.get("features", {}).get("blog", {})
+
+
+def get_blog_path(config):
+    path = _blog_config(config).get("path")
+    if path is None:
+        path = config.get("directories", {}).get("blog", "blog")
+    return path.strip("/")
+
+
+def blog_url_path(config, sub):
+    parts = [p for p in (get_base_path(config).strip("/"), get_blog_path(config), sub.strip("/")) if p]
+    return "/" + "/".join(parts)
+
+
+def get_blog_tags_path(config):
+    return (_blog_config(config).get("tags_path", "tags") or "").strip("/")
+
+
+def get_blog_authors_path(config):
+    return (_blog_config(config).get("authors_path", "authors") or "").strip("/")
+
+
+def get_blog_tag_template(config):
+    return _blog_config(config).get("tag_template", "blog_tag.html")
+
+
+def get_blog_tags_template(config):
+    return _blog_config(config).get("tags_template", "blog_tags.html")
+
+
+def get_blog_author_template(config):
+    return _blog_config(config).get("author_template", "blog_author.html")
+
+
+def get_blog_authors_template(config):
+    return _blog_config(config).get("authors_template", "blog_authors.html")
+
+
+def get_authors(config):
+    return config.get("authors", {})
+
+
+def get_language(config):
+    return config.get("site", {}).get("language", "en")
+
+
+def has_tag_feeds(config):
+    feeds_config = config.get("features", {}).get("feeds", True)
+    if isinstance(feeds_config, bool):
+        return False
+    return feeds_config.get("tags", False)
+
+
 def get_default_template(config):
     return config.get("templates", {}).get("default", "base.html")

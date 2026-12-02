@@ -31,6 +31,7 @@ def build_site(config, output_dir=None, is_dev=False):
 
     md_processor = Markdown(extensions=cfg.get_markdown_extensions(config))
     data = get_data()
+    data["dev"] = is_dev
 
     setup_time = time.time() - setup_start
     print(f"{Fore.GREEN}done ({setup_time * 1000:.0f}ms){Style.RESET_ALL}")
@@ -39,7 +40,7 @@ def build_site(config, output_dir=None, is_dev=False):
     if cfg.has_blog(config):
         print("> Processing blog posts... ", end="", flush=True)
         blog_start = time.time()
-        posts = blog.process_blog(config, template_env, md_processor, data, temp_build_dir)
+        posts = blog.process_blog(config, template_env, md_processor, data, temp_build_dir, is_dev=is_dev)
         blog_time = time.time() - blog_start
         print(f"{Fore.GREEN}{len(posts)} posts ({blog_time * 1000:.0f}ms){Style.RESET_ALL}")
 
