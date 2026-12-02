@@ -1,11 +1,10 @@
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import yaml
 from colorama import Fore, Style
-
 
 FRONT_MATTER_PATTERN = re.compile(r"^---\n(.*?)\n---", re.DOTALL)
 
@@ -36,7 +35,7 @@ def get_git_commit_info():
                 short_hash = parts[0]
                 long_hash = parts[1]
                 commit_ts = int(parts[2])
-                commit_dt = datetime.fromtimestamp(commit_ts, tz=timezone.utc)
+                commit_dt = datetime.fromtimestamp(commit_ts, tz=UTC)
                 return {
                     "hash": {"short": short_hash, "long": long_hash},
                     "dt": {
@@ -54,7 +53,7 @@ def get_git_commit_info():
 
 
 def get_data():
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return {
         "last_commit": get_git_commit_info(),
         "now": {

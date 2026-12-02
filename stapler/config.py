@@ -15,7 +15,7 @@ def load_config(config_path="stapler.toml"):
         with open(path, "rb") as f:
             config = tomllib.load(f)
     elif path.suffix in [".yaml", ".yml"]:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             config = yaml.safe_load(f) or {}
     else:
         raise ValueError(f"Unsupported config format: {path.suffix}. Use .toml or .yaml")

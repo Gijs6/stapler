@@ -2,7 +2,7 @@ import os
 import sys
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 from colorama import Fore, Style
@@ -37,7 +37,7 @@ class BuildHandler(FileSystemEventHandler):
             os.execv(sys.executable, [sys.executable] + sys.argv)
 
         rel_path = os.path.relpath(src_path)
-        timestamp = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        timestamp = datetime.now(UTC).strftime("%H:%M:%S")
         print(f"\n{Fore.BLUE}[{timestamp}]{Style.RESET_ALL} {Fore.YELLOW}File changed:{Style.RESET_ALL} {rel_path}\n")
         self.build_func()
 
@@ -84,7 +84,7 @@ class StaplerHTTPServer(SimpleHTTPRequestHandler):
         else:
             status_color = Fore.RED
 
-        timestamp = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        timestamp = datetime.now(UTC).strftime("%H:%M:%S")
         print(f"{Fore.BLUE}[{timestamp}]{Style.RESET_ALL}  {method_color}{Style.BRIGHT}{method}{Style.RESET_ALL}  {Fore.WHITE}{path}{Style.RESET_ALL}  {status_color}{status}{Style.RESET_ALL}")
 
     def do_GET(self):

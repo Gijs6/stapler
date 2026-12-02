@@ -3,14 +3,13 @@ import os
 import re
 import shutil
 import subprocess
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from feedgen.feed import FeedGenerator
 from jinja2 import TemplateNotFound
 
 from .. import config as cfg
 from ..core.utils import parse_front_matter, warn
-
 
 LINK_ATTR_PATTERN = re.compile(r'(\s(?:src|href)=")([^"]+)(")')
 FIRST_PARAGRAPH_PATTERN = re.compile(r"<p>(.*?)</p>", re.DOTALL)
@@ -38,7 +37,7 @@ def process_blog(config, template_env, md_processor, data, build_dir, is_dev=Fal
             continue
         posts.append(post)
 
-    posts.sort(key=lambda p: p["created"] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    posts.sort(key=lambda p: p["created"] or datetime.min.replace(tzinfo=UTC), reverse=True)
 
     out_dir = os.path.join(build_dir, cfg.get_blog_path(config))
     os.makedirs(out_dir, exist_ok=True)
@@ -93,7 +92,7 @@ def _find_post_source(blog_dir, entry):
 
 
 def _process_post(config, md_processor, filepath, slug, asset_dir):
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         metadata, markdown_content = parse_front_matter(f.read())
 
     content = md_processor.convert(markdown_content)
@@ -151,10 +150,10 @@ def _to_datetime(value):
     if not value:
         return None
     if isinstance(value, datetime):
-        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
     if isinstance(value, date):
-        return datetime.combine(value, datetime.min.time()).replace(tzinfo=timezone.utc)
-    return datetime.strptime(str(value), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        return datetime.combine(value, datetime.min.time()).replace(tzinfo=UTC)
+    return datetime.strptime(str(value), "%Y-%m-%d").replace(tzinfo=UTC)
 
 
 def _get_git_date(filepath):
@@ -165,7 +164,7 @@ def _get_git_date(filepath):
             stderr=subprocess.DEVNULL,
         ).strip()
         if output:
-            return datetime.fromtimestamp(int(output.split("\n")[-1]), tz=timezone.utc)
+            return datetime.fromtimestamp(int(output.split("\n")[-1]), tz=UTC)
     except (subprocess.CalledProcessError, FileNotFoundError, ValueError):
         pass
     return None

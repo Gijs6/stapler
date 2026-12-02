@@ -110,7 +110,7 @@ def _process_site_files(config, template_env, md_processor, data, build_dir):
 
 
 def _process_markdown_file(config, template_env, md_processor, data, filepath, output_path, rel_path):
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         content = f.read()
 
     metadata, markdown_content = parse_front_matter(content)
@@ -143,7 +143,7 @@ def _process_markdown_file(config, template_env, md_processor, data, filepath, o
 
 
 def _process_html_file(config, template_env, data, filepath, output_path, rel_path):
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         content = f.read()
 
     metadata, html_content = parse_front_matter(content)
