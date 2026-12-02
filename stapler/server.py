@@ -48,8 +48,11 @@ class StaplerHTTPServer(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=self.directory, **kwargs)
 
+    def log_error(self, format, *args):
+        pass
+
     def log_message(self, format, *args):
-        request_line = args[0]
+        request_line = str(args[0]) if args else ""
         parts = request_line.split()
 
         if len(parts) >= 2:
@@ -67,7 +70,7 @@ class StaplerHTTPServer(SimpleHTTPRequestHandler):
         }
         method_color = method_colors.get(method, Fore.WHITE)
 
-        status = args[1] if len(args) > 1 else "000"
+        status = str(args[1]) if len(args) > 1 else "000"
         if status.startswith("2"):
             status_color = Fore.GREEN
         elif status.startswith("3"):
@@ -81,21 +84,23 @@ class StaplerHTTPServer(SimpleHTTPRequestHandler):
         print(f"{Fore.BLUE}[{timestamp}]{Style.RESET_ALL}  {method_color}{Style.BRIGHT}{method}{Style.RESET_ALL}  {Fore.WHITE}{path}{Style.RESET_ALL}  {status_color}{status}{Style.RESET_ALL}")
 
     def do_GET(self):
-        path = self.translate_path(self.path)
+        url_path, query = self.path.partition("?")[::2]
+        suffix = f"?{query}" if query else ""
+        path = self.translate_path(url_path)
 
-        if self.path.endswith("/") or self.path == "":
+        if url_path.endswith("/") or url_path == "":
             index_path = os.path.join(path, "index.html")
             if os.path.isfile(index_path):
-                self.path = self.path.rstrip("/") + "/index.html" if not self.path.endswith("index.html") else self.path
+                self.path = url_path.rstrip("/") + "/index.html" + suffix
                 return super().do_GET()
 
         if os.path.isfile(path):
             return super().do_GET()
 
-        if not self.path.endswith("/") and "." not in os.path.basename(self.path):
+        if not url_path.endswith("/") and "." not in os.path.basename(url_path):
             html_path = path + ".html"
             if os.path.isfile(html_path):
-                self.path += ".html"
+                self.path = url_path + ".html" + suffix
                 return super().do_GET()
 
         not_found_path = os.path.join(self.directory, "404.html")
